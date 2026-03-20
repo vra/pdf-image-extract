@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>甘肃梨树志 - 扫描PDF图片提取</title>
+<style>
+:root {
+  --primary: #2e7d32;
+  --primary-light: #e8f5e9;
+  --primary-dark: #1b5e20;
+  --text: #333;
+  --text-light: #666;
+  --bg: #fafafa;
+  --card-bg: #fff;
+  --border: #e0e0e0;
+  --code-bg: #f5f5f5;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.8;
+}
+
+/* ===== Header ===== */
+.hero {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white;
+  padding: 60px 20px;
+  text-align: center;
+}
+.hero h1 { font-size: 2.4em; margin-bottom: 12px; font-weight: 700; }
+.hero p { font-size: 1.15em; opacity: 0.92; max-width: 700px; margin: 0 auto; }
+
+/* ===== Navigation ===== */
+.nav {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav a {
+  padding: 14px 20px;
+  text-decoration: none;
+  color: var(--text-light);
+  font-size: 14px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+.nav a:hover, .nav a.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* ===== Content ===== */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+section { padding: 50px 0; }
+section + section { border-top: 1px solid var(--border); }
+
+h2 {
+  font-size: 1.6em;
+  margin-bottom: 20px;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .icon { font-size: 0.85em; }
+
+h3 { font-size: 1.2em; margin: 24px 0 12px; color: #444; }
+
+p { margin-bottom: 14px; }
+
+/* ===== Quick Start ===== */
+.quick-start {
+  background: var(--primary-light);
+  border-radius: 12px;
+  padding: 30px;
+  margin: 20px 0;
+}
+.quick-start h3 { margin-top: 0; color: var(--primary-dark); }
+
+pre {
+  background: #263238;
+  color: #eeffff;
+  padding: 16px 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+pre code { color: #eeffff; }
+
+code {
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: #c62828;
+}
+pre code { background: none; padding: 0; color: inherit; }
+
+/* ===== Stats ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  border: 1px solid var(--border);
+}
+.stat-card .num {
+  font-size: 2em;
+  font-weight: 700;
+  color: var(--primary);
+}
+.stat-card .label {
+  font-size: 0.85em;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* ===== Table ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th { background: var(--code-bg); font-weight: 600; }
+tr:hover { background: #f9f9f9; }
+
+/* ===== Algorithm ===== */
+.algo-box {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  margin: 16px 0;
+}
+.algo-box h4 { color: var(--primary-dark); margin-bottom: 10px; }
+
+.flow-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0;
+}
+.flow-step {
+  background: white;
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  padding: 14px 24px;
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+}
+.flow-arrow {
+  color: var(--primary);
+  font-size: 20px;
+}
+
+.density-demo {
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  background: #263238;
+  color: #eeffff;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.density-demo .photo { color: #80cbc4; }
+.density-demo .text { color: #ffcc80; }
+.density-demo .blank { color: #90a4ae; }
+.density-demo .comment { color: #78909c; }
+
+/* ===== Gallery ===== */
+.gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+  align-items: center;
+}
+.filter-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+  color: var(--text);
+}
+.filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.gallery-count {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+.gallery-card {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid var(--border);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.gallery-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+.gallery-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  background: #f0f0f0;
+  display: block;
+}
+.gallery-card .card-info {
+  padding: 12px 14px;
+}
+.gallery-card .card-info h4 {
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.gallery-card .card-info p {
+  font-size: 12px;
+  color: var(--text-light);
+  margin: 0;
+}
+.gallery-card .card-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  margin-top: 6px;
+}
+
+/* ===== Lightbox ===== */
+.lightbox {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+.lightbox.show { display: flex; }
+.lightbox img {
+  max-width: 90%;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.lightbox-close {
+  position: absolute;
+  top: 20px; right: 30px;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
+  line-height: 1;
+  opacity: 0.8;
+}
+.lightbox-close:hover { opacity: 1; }
+.lightbox-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 0; right: 0;
+  text-align: center;
+  color: white;
+  font-size: 16px;
+}
+
+/* ===== Footer ===== */
+footer {
+  background: #263238;
+  color: #b0bec5;
+  padding: 30px 20px;
+  text-align: center;
+  font-size: 14px;
+}
+footer a { color: #80cbc4; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 1.6em; }
+  .hero p { font-size: 1em; }
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .gallery-card img { height: 140px; }
+  section { padding: 30px 0; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>🍐 甘肃梨树志 · 图片提取</h1>
+  <p>从180页1-bit黑白扫描PDF中，利用行密度方差分析算法自动提取140张梨树品种照片</p>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <div class="nav-inner container">
+    <a href="#overview" class="active">概述</a>
+    <a href="#quickstart">快速开始</a>
+    <a href="#algorithm">技术方案</a>
+    <a href="#gallery">图片展示</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Overview -->
+<section id="overview">
+  <h2><span class="icon">📋</span> 项目概述</h2>
+  <p>本工具用于从扫描PDF《甘肃梨树志》中提取图片及其对应描述。PDF共180页，是1-bit黑白扫描文档，每页为一整张扫描图像。书中的照片以<strong>半色调网点（halftone）</strong>形式印刷，在扫描后表现为均匀分布的黑白点阵。</p>
+  <p>由于PDF中每页是一整张扫描图，<strong>不能使用常规的PDF图片提取方法</strong>（如提取嵌入的Image XObject），而需要通过图像分析来区分照片区域和文字区域。</p>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="num">180</div><div class="label">PDF总页数</div></div>
+    <div class="stat-card"><div class="num">140</div><div class="label">提取图片数</div></div>
+    <div class="stat-card"><div class="num">12</div><div class="label">品种分类</div></div>
+    <div class="stat-card"><div class="num">1-bit</div><div class="label">扫描色深</div></div>
+  </div>
+
+  <h3>图片分布</h3>
+  <table>
+    <thead><tr><th>章节</th><th>内容</th><th>数量</th><th>页码范围</th></tr></thead>
+    <tbody>
+      <tr><td>第三章</td><td>甘肃梨树分布照片</td><td>6张</td><td>13-17</td></tr>
+      <tr><td>第四章</td><td>梨的种类照片</td><td>9张</td><td>23-31</td></tr>
+      <tr><td>第五章</td><td>栽培技术照片</td><td>4张</td><td>49-52</td></tr>
+      <tr><td>第七章·白梨系统</td><td>品种照片</td><td>50张</td><td>57-106</td></tr>
+      <tr><td>第七章·秋子梨系统</td><td>品种照片</td><td>17张</td><td>107-123</td></tr>
+      <tr><td>第七章·褐梨系统</td><td>品种照片</td><td>15张</td><td>124-138</td></tr>
+      <tr><td>第七章·西洋梨系统</td><td>品种照片</td><td>8张</td><td>139-146</td></tr>
+      <tr><td>第七章·新疆梨系统</td><td>品种照片</td><td>16张</td><td>147-162</td></tr>
+      <tr><td>第七章·红果梨系统</td><td>品种照片</td><td>4张</td><td>163-166</td></tr>
+      <tr><td>第七章·木瓜梨系统</td><td>品种照片</td><td>8张</td><td>167-174</td></tr>
+      <tr><td>第七章·麻梨系统</td><td>品种照片</td><td>1张</td><td>175</td></tr>
+      <tr><td>第七章·其他</td><td>品种照片</td><td>2张</td><td>176-177</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Quick Start -->
+<section id="quickstart">
+  <h2><span class="icon">🚀</span> 快速开始</h2>
+  <div class="quick-start">
+    <h3>1. 安装依赖</h3>
+    <pre><code>pip install PyMuPDF Pillow numpy</code></pre>
+
+    <h3>2. 运行提取</h3>
+    <pre><code>python extract_pdf_figures.py P020171011366017495617.pdf</code></pre>
+
+    <h3>3. 查看结果</h3>
+    <pre><code>open extracted_figures/preview.html</code></pre>
+  </div>
+
+  <h3>命令行参数</h3>
+  <table>
+    <thead><tr><th>参数</th><th>说明</th><th>默认值</th></tr></thead>
+    <tbody>
+      <tr><td><code>pdf_path</code></td><td>PDF文件路径（必填）</td><td>-</td></tr>
+      <tr><td><code>-o, --output</code></td><td>输出目录</td><td><code>extracted_figures</code></td></tr>
+      <tr><td><code>--zoom</code></td><td>渲染缩放倍率，值越大越清晰但越慢</td><td><code>3</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>输出文件</h3>
+  <table>
+    <thead><tr><th>文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>extracted_figures/*.png</code></td><td>提取的图片（以"编号_描述"命名）</td></tr>
+      <tr><td><code>extracted_figures/figure_index.json</code></td><td>图片索引（JSON格式）</td></tr>
+      <tr><td><code>extracted_figures/preview.html</code></td><td>本地预览HTML页面</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Algorithm -->
+<section id="algorithm">
+  <h2><span class="icon">⚙️</span> 技术方案</h2>
+
+  <h3>问题挑战</h3>
+  <div class="algo-box">
+    <p>这份PDF具有以下特点，使得常规图片提取方法无法使用：</p>
+    <ul style="padding-left: 20px; margin: 10px 0;">
+      <li><strong>1-bit 黑白扫描</strong>：每个像素只有黑或白两种值（<code>bpc=1, DeviceGray</code>）</li>
+      <li><strong>每页一张完整扫描图</strong>：不像数字PDF那样有独立的图片对象可提取</li>
+      <li><strong>照片以半色调网点形式存在</strong>：印刷时通过不同密度的网点表现灰度</li>
+      <li><strong>照片和文字混排</strong>：每页通常上半部分是照片，下半部分是文字描述</li>
+    </ul>
+  </div>
+
+  <h3>核心算法：行密度方差分析</h3>
+  <p>将页面渲染为位图后，按行计算黑色像素的密度（占比），然后分析密度的统计特征来区分不同类型的区域：</p>
+
+  <div class="density-demo">
+    <div class="photo">照片区域（半色调网点）：</div>
+    <div class="photo">████░░██░░████░░██░░████   ← 每行密度相近</div>
+    <div class="photo">██░░████░░██░░████░░██░░   ← 行间方差很小 (var &lt; 0.002)</div>
+    <div class="photo">░░████░░██░░████░░██░░██   ← 密度中等 (mean &gt; 0.025)</div>
+    <br>
+    <div class="text">文字区域：</div>
+    <div class="text">████████████████████████   ← 文字行：密度高</div>
+    <div class="blank">░░░░░░░░░░░░░░░░░░░░░░░░   ← 行间距：密度低</div>
+    <div class="text">████████████████████████   ← 文字行：密度高</div>
+    <div class="blank">░░░░░░░░░░░░░░░░░░░░░░░░   ← 行间距：密度低</div>
+    <div class="comment">                            → 行间方差很大 (var &gt; 0.002)</div>
+  </div>
+
+  <h3>判定条件</h3>
+  <div class="algo-box">
+    <p>将图像垂直方向按15像素一块分组，计算每块内行密度的<strong>均值（mean）</strong>和<strong>方差（var）</strong>：</p>
+    <ul style="padding-left: 20px; margin: 10px 0;">
+      <li><strong>照片块</strong>：<code>var &lt; 0.002 且 mean &gt; 0.025</code>（典型半色调），或 <code>var &lt; 0.001 且 mean &gt; 0.015</code>（较浅照片）</li>
+      <li><strong>空白块</strong>：<code>mean &lt; 0.01</code></li>
+      <li><strong>文字块</strong>：不满足以上条件的区域</li>
+    </ul>
+    <p>连续照片块序列允许最多<strong>2个非照片块的间隔</strong>（容忍照片中的小空白），最终区域高度需 <strong>≥ 300像素</strong>。</p>
+  </div>
+
+  <h3>检测流程</h3>
+  <div class="flow-chart">
+    <div class="flow-step">📄 以3倍缩放渲染PDF页面为位图（约 2199×1506 像素）</div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step">🔲 转为灰度图，计算每行黑色像素密度</div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step">📊 按15像素分块，计算均值和方差，判定照片/文字/空白</div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step">🔗 找最长连续照片块序列（允许2块间隔，最小高度300px）</div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step">↔️ 检测水平边界，裁剪照片区域</div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step">💾 保存为PNG图片 + 生成索引JSON</div>
+  </div>
+
+  <h3>备用策略</h3>
+  <p>当主算法未能检测到照片区域时（照片特征不典型），使用备用的<strong>内容区域检测</strong>：通过分析页面边距，裁剪掉空白边框，保留中间的内容区域。</p>
+
+  <h3>依赖库</h3>
+  <table>
+    <thead><tr><th>库</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://pymupdf.readthedocs.io/" target="_blank">PyMuPDF</a> (fitz)</td><td>PDF页面渲染为位图</td></tr>
+      <tr><td><a href="https://pillow.readthedocs.io/" target="_blank">Pillow</a> (PIL)</td><td>图像裁剪和保存</td></tr>
+      <tr><td><a href="https://numpy.org/" target="_blank">NumPy</a></td><td>像素数据的数值分析（密度、方差计算）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <h2><span class="icon">🖼️</span> 提取结果展示</h2>
+  <p>以下是从PDF中提取的全部图片。点击图片可放大查看。</p>
+
+  <div class="gallery-controls">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="三">第三章</button>
+    <button class="filter-btn" data-filter="四">第四章</button>
+    <button class="filter-btn" data-filter="五">第五章</button>
+    <button class="filter-btn" data-filter="白梨">白梨</button>
+    <button class="filter-btn" data-filter="秋子梨">秋子梨</button>
+    <button class="filter-btn" data-filter="褐梨">褐梨</button>
+    <button class="filter-btn" data-filter="西洋梨">西洋梨</button>
+    <button class="filter-btn" data-filter="新疆梨">新疆梨</button>
+    <button class="filter-btn" data-filter="红果梨">红果梨</button>
+    <button class="filter-btn" data-filter="木瓜梨">木瓜梨</button>
+    <button class="filter-btn" data-filter="麻梨">麻梨</button>
+    <button class="filter-btn" data-filter="其他">其他</button>
+    <span class="gallery-count" id="galleryCount"></span>
+  </div>
+
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <span class="lightbox-close" id="lightboxClose">&times;</span>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>甘肃梨树志 · 扫描PDF图片提取工具</p>
+  <p style="margin-top: 8px;">
+    <a href="https://github.com/" target="_blank">GitHub</a> ·
+    源码: <a href="extract_pdf_figures.py">extract_pdf_figures.py</a> ·
+    索引: <a href="extracted_figures/figure_index.json">figure_index.json</a>
+  </p>
+</footer>
+
+<script>
+// ===== Figure data (embedded from FIGURES list) =====
+const FIGURES = [
+  {id:"图三-1", desc:"甘肃省陇中地区黄河沿岸利用天车引水灌溉", page:13, cat:"三"},
+  {id:"图三-2", desc:"靖远县果农水刮子灌溉", page:14, cat:"三"},
+  {id:"图三-3", desc:"兰州市彭家坪公社梨园分布的一角", page:15, cat:"三"},
+  {id:"图三-4", desc:"皋兰县什川人民公社梨园分布全景", page:16, cat:"三"},
+  {id:"图三-5", desc:"景太县五佛寺梨树分布", page:16, cat:"三"},
+  {id:"图三-6", desc:"永靖县红崖子的梨树分布", page:17, cat:"三"},
+  {id:"图四-1", desc:"白梨", page:23, cat:"四"},
+  {id:"图四-2", desc:"秋子梨", page:24, cat:"四"},
+  {id:"图四-3", desc:"褐梨", page:25, cat:"四"},
+  {id:"图四-4", desc:"西洋梨", page:26, cat:"四"},
+  {id:"图四-5", desc:"新疆梨", page:27, cat:"四"},
+  {id:"图四-6", desc:"砂梨", page:28, cat:"四"},
+  {id:"图四-7", desc:"豆梨", page:29, cat:"四"},
+  {id:"图四-8", desc:"杜梨", page:30, cat:"四"},
+  {id:"图四-9", desc:"木梨", page:31, cat:"四"},
+  {id:"图五-1", desc:"梨树的高接换种", page:49, cat:"五"},
+  {id:"图五-2", desc:"梨树高接换种结果情况", page:50, cat:"五"},
+  {id:"图五-3", desc:"梨树的吊枝", page:51, cat:"五"},
+  {id:"图五-4", desc:"梨树的砂田栽培", page:52, cat:"五"},
+  {id:"图七-1-白梨", desc:"成县冬梨", page:57, cat:"白梨"},
+  {id:"图七-2-白梨", desc:"成县桑接梨", page:58, cat:"白梨"},
+  {id:"图七-3-白梨", desc:"成县木瓜梨", page:59, cat:"白梨"},
+  {id:"图七-4-白梨", desc:"文县大梨", page:60, cat:"白梨"},
+  {id:"图七-5-白梨", desc:"永兴红青瓶梨", page:61, cat:"白梨"},
+  {id:"图七-6-白梨", desc:"大杨坝木瓜梨", page:62, cat:"白梨"},
+  {id:"图七-7-白梨", desc:"甘谷冬金瓶梨", page:63, cat:"白梨"},
+  {id:"图七-8-白梨", desc:"武都鹅梨", page:64, cat:"白梨"},
+  {id:"图七-9-白梨", desc:"泾川秃头梨", page:65, cat:"白梨"},
+  {id:"图七-10-白梨", desc:"秦安甘金瓶梨", page:66, cat:"白梨"},
+  {id:"图七-11-白梨", desc:"兰州大冬果梨", page:67, cat:"白梨"},
+  {id:"图七-12-白梨", desc:"秦安园梨", page:68, cat:"白梨"},
+  {id:"图七-13-白梨", desc:"武山红冬果梨", page:69, cat:"白梨"},
+  {id:"图七-14-白梨", desc:"西和冬梨", page:70, cat:"白梨"},
+  {id:"图七-15-白梨", desc:"张掖园梨", page:71, cat:"白梨"},
+  {id:"图七-16-白梨", desc:"文县粗梨", page:72, cat:"白梨"},
+  {id:"图七-17-白梨", desc:"武都苹果梨", page:73, cat:"白梨"},
+  {id:"图七-18-白梨", desc:"武都桑梨", page:74, cat:"白梨"},
+  {id:"图七-19-白梨", desc:"成县冬园梨", page:75, cat:"白梨"},
+  {id:"图七-20-白梨", desc:"礼县麻八盘梨", page:76, cat:"白梨"},
+  {id:"图七-21-白梨", desc:"甘谷平底梨", page:77, cat:"白梨"},
+  {id:"图七-22-白梨", desc:"秦安算盘子梨", page:78, cat:"白梨"},
+  {id:"图七-23-白梨", desc:"兰州蜡台梨", page:79, cat:"白梨"},
+  {id:"图七-24-白梨", desc:"甘谷冬八盘梨", page:80, cat:"白梨"},
+  {id:"图七-25-白梨", desc:"甘谷水金瓶梨", page:81, cat:"白梨"},
+  {id:"图七-26-白梨", desc:"武都甜梨", page:82, cat:"白梨"},
+  {id:"图七-27-白梨", desc:"秦安长把梨", page:83, cat:"白梨"},
+  {id:"图七-28-白梨", desc:"秦安小冬果梨", page:84, cat:"白梨"},
+  {id:"图七-29-白梨", desc:"兰州小冬果梨结果习性", page:85, cat:"白梨"},
+  {id:"图七-30-白梨", desc:"天水冬梨", page:86, cat:"白梨"},
+  {id:"图七-31-白梨", desc:"泾川酸梨", page:87, cat:"白梨"},
+  {id:"图七-32-白梨", desc:"武都白皮梨", page:88, cat:"白梨"},
+  {id:"图七-33-白梨", desc:"泾川红梨", page:89, cat:"白梨"},
+  {id:"图七-34-白梨", desc:"泾川齐梨", page:90, cat:"白梨"},
+  {id:"图七-35-白梨", desc:"靖远红冬果梨", page:91, cat:"白梨"},
+  {id:"图七-36-白梨", desc:"礼县麻麦梨", page:92, cat:"白梨"},
+  {id:"图七-37-白梨", desc:"文县细梨", page:93, cat:"白梨"},
+  {id:"图七-38-白梨", desc:"泾川笨梨", page:94, cat:"白梨"},
+  {id:"图七-39-白梨", desc:"西和鸡腿子梨", page:95, cat:"白梨"},
+  {id:"图七-40-白梨", desc:"甘谷雁过红梨", page:96, cat:"白梨"},
+  {id:"图七-41-白梨", desc:"广河清脆梨", page:97, cat:"白梨"},
+  {id:"图七-42-白梨", desc:"安化苴莲梨", page:98, cat:"白梨"},
+  {id:"图七-43-白梨", desc:"西和瓜梨", page:99, cat:"白梨"},
+  {id:"图七-44-白梨", desc:"甘谷红甜梨", page:100, cat:"白梨"},
+  {id:"图七-45-白梨", desc:"寺背里苹果梨", page:101, cat:"白梨"},
+  {id:"图七-46-白梨", desc:"成县麦梨", page:102, cat:"白梨"},
+  {id:"图七-47-白梨", desc:"安化秋子梨", page:103, cat:"白梨"},
+  {id:"图七-48-白梨", desc:"礼县红麦梨", page:104, cat:"白梨"},
+  {id:"图七-49-白梨", desc:"武都鸡腿梨", page:105, cat:"白梨"},
+  {id:"图七-50-白梨", desc:"宕昌黄梨", page:106, cat:"白梨"},
+  {id:"图七-1-秋子梨", desc:"武都红梨", page:107, cat:"秋子梨"},
+  {id:"图七-2-秋子梨", desc:"临夏哈萨梨", page:108, cat:"秋子梨"},
+  {id:"图七-3-秋子梨", desc:"甘谷香水梨", page:109, cat:"秋子梨"},
+  {id:"图七-4-秋子梨", desc:"临夏假冬果梨", page:110, cat:"秋子梨"},
+  {id:"图七-5-秋子梨", desc:"广河红霄梨二号", page:111, cat:"秋子梨"},
+  {id:"图七-6-秋子梨", desc:"陶家庄清脆梨", page:112, cat:"秋子梨"},
+  {id:"图七-7-秋子梨", desc:"甘谷黑梨", page:113, cat:"秋子梨"},
+  {id:"图七-8-秋子梨", desc:"兰州软儿梨", page:114, cat:"秋子梨"},
+  {id:"图七-9-秋子梨", desc:"四堡子白果梨", page:115, cat:"秋子梨"},
+  {id:"图七-10-秋子梨", desc:"甘谷白化心梨", page:116, cat:"秋子梨"},
+  {id:"图七-11-秋子梨", desc:"广河麻皮软儿梨", page:117, cat:"秋子梨"},
+  {id:"图七-12-秋子梨", desc:"甘谷麻化心梨", page:118, cat:"秋子梨"},
+  {id:"图七-13-秋子梨", desc:"武威蜡台梨", page:119, cat:"秋子梨"},
+  {id:"图七-14-秋子梨", desc:"武威野蜡台梨", page:120, cat:"秋子梨"},
+  {id:"图七-15-秋子梨", desc:"武威红霄梨", page:121, cat:"秋子梨"},
+  {id:"图七-16-秋子梨", desc:"武威野红霄梨", page:122, cat:"秋子梨"},
+  {id:"图七-17-秋子梨", desc:"临夏歪把子梨", page:123, cat:"秋子梨"},
+  {id:"图七-1-褐梨", desc:"秦安白棠梨", page:124, cat:"褐梨"},
+  {id:"图七-2-褐梨", desc:"靖远糖梨子", page:125, cat:"褐梨"},
+  {id:"图七-3-褐梨", desc:"甘谷麻棠梨", page:126, cat:"褐梨"},
+  {id:"图七-4-褐梨", desc:"兰州窝梨子", page:127, cat:"褐梨"},
+  {id:"图七-5-褐梨", desc:"甘谷棠梨", page:128, cat:"褐梨"},
+  {id:"图七-6-褐梨", desc:"沙河吊蛋儿梨", page:129, cat:"褐梨"},
+  {id:"图七-7-褐梨", desc:"临夏大吊蛋梨", page:130, cat:"褐梨"},
+  {id:"图七-8-褐梨", desc:"兰州吊蛋梨", page:131, cat:"褐梨"},
+  {id:"图七-9-褐梨", desc:"拱北吊蛋梨", page:132, cat:"褐梨"},
+  {id:"图七-10-褐梨", desc:"临泽黑奈子梨", page:133, cat:"褐梨"},
+  {id:"图七-11-褐梨", desc:"临泽黄奈子梨", page:134, cat:"褐梨"},
+  {id:"图七-12-褐梨", desc:"酒泉吊蛋梨", page:135, cat:"褐梨"},
+  {id:"图七-13-褐梨", desc:"兰州荷南梨", page:136, cat:"褐梨"},
+  {id:"图七-14-褐梨", desc:"靖远牛奶头梨", page:137, cat:"褐梨"},
+  {id:"图七-15-褐梨", desc:"兰州马奶子梨", page:138, cat:"褐梨"},
+  {id:"图七-1-西洋梨", desc:"临夏园甜梨", page:139, cat:"西洋梨"},
+  {id:"图七-2-西洋梨", desc:"韩家寺清脆梨", page:140, cat:"西洋梨"},
+  {id:"图七-3-西洋梨", desc:"临夏萨拉梨", page:141, cat:"西洋梨"},
+  {id:"图七-4-西洋梨", desc:"临夏山果梨", page:142, cat:"西洋梨"},
+  {id:"图七-5-西洋梨", desc:"临夏油绞团梨", page:143, cat:"西洋梨"},
+  {id:"图七-6-西洋梨", desc:"漫路集油饺团梨", page:144, cat:"西洋梨"},
+  {id:"图七-7-西洋梨", desc:"临洮香水梨", page:145, cat:"西洋梨"},
+  {id:"图七-8-西洋梨", desc:"临洮化心梨", page:146, cat:"西洋梨"},
+  {id:"图七-1-新疆梨", desc:"临泽鬼头梨", page:147, cat:"新疆梨"},
+  {id:"图七-2-新疆梨", desc:"临泽酸鬼头梨", page:148, cat:"新疆梨"},
+  {id:"图七-3-新疆梨", desc:"敦煌酸长把梨", page:149, cat:"新疆梨"},
+  {id:"图七-4-新疆梨", desc:"广河皮胎果梨", page:150, cat:"新疆梨"},
+  {id:"图七-5-新疆梨", desc:"武威香蕉梨", page:151, cat:"新疆梨"},
+  {id:"图七-6-新疆梨", desc:"广河甘长把梨", page:152, cat:"新疆梨"},
+  {id:"图七-7-新疆梨", desc:"广河酥木梨", page:153, cat:"新疆梨"},
+  {id:"图七-8-新疆梨", desc:"武威短把梨", page:154, cat:"新疆梨"},
+  {id:"图七-9-新疆梨", desc:"河西长把梨", page:155, cat:"新疆梨"},
+  {id:"图七-10-1-新疆梨", desc:"兰州酥木梨", page:156, cat:"新疆梨"},
+  {id:"图七-10-2-新疆梨", desc:"兰州酥木梨结果习性", page:157, cat:"新疆梨"},
+  {id:"图七-11-新疆梨", desc:"敦煌冬酥木梨", page:158, cat:"新疆梨"},
+  {id:"图七-12-新疆梨", desc:"兰州花长把梨", page:159, cat:"新疆梨"},
+  {id:"图七-13-新疆梨", desc:"兰州长把梨", page:160, cat:"新疆梨"},
+  {id:"图七-14-新疆梨", desc:"临洮甜果梨", page:161, cat:"新疆梨"},
+  {id:"图七-15-新疆梨", desc:"武威冰珠梨", page:162, cat:"新疆梨"},
+  {id:"图七-1-红果梨", desc:"临洮麻冬果梨", page:163, cat:"红果梨"},
+  {id:"图七-2-红果梨", desc:"临洮短把梨", page:164, cat:"红果梨"},
+  {id:"图七-3-红果梨", desc:"宕昌雁过红梨", page:165, cat:"红果梨"},
+  {id:"图七-4-红果梨", desc:"万家峡酸梨", page:166, cat:"红果梨"},
+  {id:"图七-1-木瓜梨", desc:"西和冬酸梨二号", page:167, cat:"木瓜梨"},
+  {id:"图七-2-木瓜梨", desc:"和政红窝窝果梨", page:168, cat:"木瓜梨"},
+  {id:"图七-3-木瓜梨", desc:"广河白果梨", page:169, cat:"木瓜梨"},
+  {id:"图七-4-木瓜梨", desc:"临洮红木瓜梨", page:170, cat:"木瓜梨"},
+  {id:"图七-5-木瓜梨", desc:"临洮园甜梨", page:171, cat:"木瓜梨"},
+  {id:"图七-6-木瓜梨", desc:"成县白酸梨", page:172, cat:"木瓜梨"},
+  {id:"图七-7-木瓜梨", desc:"临洮木瓜梨", page:173, cat:"木瓜梨"},
+  {id:"图七-8-木瓜梨", desc:"成县雁过红梨", page:174, cat:"木瓜梨"},
+  {id:"图七-1-麻梨", desc:"武威木梨", page:175, cat:"麻梨"},
+  {id:"图七-1-其他", desc:"和政麻甜果梨", page:176, cat:"其他"},
+  {id:"图七-2-其他", desc:"临夏萨拉明果梨", page:177, cat:"其他"},
+];
+
+// Generate filename from id and desc
+function getFilename(fig) {
+  return 'extracted_figures/' + fig.id.replace(/-/g, '_') + '_' + fig.desc + '.png';
+}
+
+// ===== Gallery rendering =====
+const grid = document.getElementById('galleryGrid');
+const countEl = document.getElementById('galleryCount');
+let currentFilter = 'all';
+
+function renderGallery(filter) {
+  const filtered = filter === 'all' ? FIGURES : FIGURES.filter(f => f.cat === filter);
+  countEl.textContent = `显示 ${filtered.length} / ${FIGURES.length} 张`;
+
+  grid.innerHTML = filtered.map(fig => `
+    <div class="gallery-card" onclick="openLightbox('${encodeURIComponent(getFilename(fig))}', '${fig.id} - ${fig.desc}')">
+      <img src="${getFilename(fig)}" alt="${fig.desc}" loading="lazy">
+      <div class="card-info">
+        <h4>${fig.desc}</h4>
+        <p>${fig.id} · 第${fig.page}页</p>
+        <span class="card-tag">${fig.cat}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderGallery(currentFilter);
+  });
+});
+
+// ===== Lightbox =====
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxCaption = document.getElementById('lightboxCaption');
+
+function openLightbox(src, caption) {
+  lightboxImg.src = decodeURIComponent(src);
+  lightboxCaption.textContent = caption;
+  lightbox.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+function closeLightbox() {
+  lightbox.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// ===== Smooth scroll for nav =====
+document.querySelectorAll('.nav a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.querySelectorAll('.nav a').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+// Highlight nav on scroll
+window.addEventListener('scroll', () => {
+  const sections = ['overview', 'quickstart', 'algorithm', 'gallery'];
+  let current = sections[0];
+  for (const id of sections) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 100) current = id;
+  }
+  document.querySelectorAll('.nav a').forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+});
+
+// Initial render
+renderGallery('all');
+</script>
+
+</body>
+</html>

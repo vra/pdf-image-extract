@@ -1,0 +1,17 @@
+# 源PDF文件（太大，不上传到GitHub）
+*.pdf
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# 临时文件
+extracted_figures_test/
